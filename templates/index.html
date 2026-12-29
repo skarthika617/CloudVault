@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudVault - File Storage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <div class="logo">☁ CloudVault</div>
+        <div class="tagline">Your Files. Your Space.</div>
+    </header>
+
+    <main>
+        <section class="welcome">
+            <h1>Welcome to CloudVault</h1>
+            <p>Store, manage and access your files easily.</p>
+        </section>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="upload-section">
+            <h2>Upload Your Files</h2>
+            <form action="/upload" method="POST" enctype="multipart/form-data">
+                <input type="file" name="file" required>
+                <button type="submit">⬆ Upload File</button>
+            </form>
+            <p>Maximum file size: 20 MB</p>
+        </section>
+
+        <section class="files-section">
+            <h2>My Stored Files</h2>
+
+            {% if files %}
+                <div class="file-list">
+                    {% for file in files %}
+                        <div class="file-card">
+                            <div class="file-icon">📄</div>
+                            <div class="file-info">
+                                <h3>{{ file.filename }}</h3>
+                                <p>{{ "%.2f"|format(file.size / 1024) }} KB</p>
+                            </div>
+
+                            <div class="file-actions">
+                                <a href="{{ url_for('download', file_id=file.id) }}" class="download">Download</a>
+
+                                <form action="{{ url_for('delete', file_id=file.id) }}" method="POST">
+                                    <button type="submit" class="delete">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty">
+                    <div class="empty-icon">📂</div>
+                    <h3>No files uploaded yet</h3>
+                    <p>Upload your first file to get started!</p>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer>
+        <p>CloudVault © 2026 | Cloud File Storage System</p>
+    </footer>
+
+</body>
+</html>
